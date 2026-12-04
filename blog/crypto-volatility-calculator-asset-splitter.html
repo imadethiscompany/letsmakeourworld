@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crypto Volatility Calculator & Asset-Splitting Utility</title>
+  <meta name="description" content="Free interactive crypto volatility calculator and portfolio asset-splitting utility. Enter your own price history to compute realized and annualized volatility, or split a portfolio across assets. No sign-up."
+  <meta name="keywords" content="crypto volatility calculator, realized volatility, annualized volatility, portfolio allocation, asset splitting, position sizing, crypto risk tool, free volatility tool"
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://letsmakeourworld.vercel.app/blog/crypto-volatility-calculator-asset-splitter.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://letsmakeourworld.vercel.app/blog/crypto-volatility-calculator-asset-splitter.html">
+  <meta property="og:title" content="Crypto Volatility Calculator & Asset-Splitting Utility">
+  <meta property="og:description" content="Compute realized and annualized volatility from your own price data, and split a portfolio across assets. Free, no sign-up.">
+  <meta property="og:site_name" content="Let's Make Our World">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Crypto Volatility Calculator & Asset-Splitting Utility">
+  <meta name="twitter:description" content="Compute realized and annualized volatility from your own price data, and split a portfolio across assets. Free, no sign-up.">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Crypto Volatility Calculator & Asset-Splitting Utility",
+    "url": "https://letsmakeourworld.vercel.app/blog/crypto-volatility-calculator-asset-splitter.html",
+    "description": "Interactive tool to compute realized and annualized volatility from a user-supplied price series and to split a portfolio across assets.",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #06060e;
+      --surface: #0e0e1a;
+      --surface-2: #161628;
+      --border: #1e1e35;
+      --text: #f0f0f8;
+      --text-dim: #8888a8;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.12);
+      --green: #10b981;
+      --green-glow: rgba(16, 185, 129, 0.12);
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --cyan: #06b6d4;
+      --radius: 14px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+    nav { position: sticky; top: 0; z-index: 100; background: rgba(6,6,14,0.9); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); padding: 12px 0; }
+    nav .container { display: flex; align-items: center; justify-content: space-between; }
+    .logo { font-weight: 800; font-size: 1.05rem; color: var(--text); text-decoration: none; letter-spacing: -0.02em; }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 20px; align-items: center; }
+    .nav-links a { color: var(--text-dim); text-decoration: none; font-size: 0.85rem; font-weight: 500; transition: color .2s; }
+    .nav-links a:hover { color: var(--text); }
+    .btn { display: inline-block; padding: 10px 22px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; text-decoration: none; transition: all .2s; cursor: pointer; border: none; background: var(--accent); color: #fff; }
+    .btn:hover { background: #4f46e5; box-shadow: 0 4px 24px var(--accent-glow); }
+    .btn-outline { border: 1px solid var(--border); color: var(--text); background: transparent; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 8px 16px; font-size: 0.8rem; }
+    .hero { padding: 56px 0 36px; text-align: center; }
+    .hero h1 { font-size: clamp(1.9rem, 5vw, 3rem); font-weight: 800; line-height: 1.15; margin-bottom: 16px; letter-spacing: -0.03em; }
+    .hero h1 em { font-style: normal; background: linear-gradient(135deg, var(--accent), var(--cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero p { max-width: 640px; margin: 0 auto; color: var(--text-dim); font-size: 1rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; margin-bottom: 24px; }
+    .card h2 { font-size: 1.35rem; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.02em; }
+    .card .sub { color: var(--text-dim); font-size: 0.9rem; margin-bottom: 20px; }
+    label { display: block; font-size: 0.82rem; color: var(--text-dim); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    input[type=text], input[type=number], textarea, select {
+      width: 100%; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 0.92rem; outline: none; transition: border-color .2s; font-family: inherit;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { min-height: 90px; resize: vertical; }
+    .row { display: flex; gap: 14px; flex-wrap: wrap; }
+    .row > div { flex: 1; min-width: 180px; }
+    .actions { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+    .results { margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+    .stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; text-align: center; }
+    .stat .k { font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+    .stat .v { font-size: 1.4rem; font-weight: 800; }
+    .stat .v.green { color: var(--green); }
+    .stat .v.amber { color: var(--amber); }
+    .stat .v.red { color: var(--red); }
+    .stat .v.cyan { color: var(--cyan); }
+    .note { font-size: 0.8rem; color: var(--text-dim); margin-top: 14px; line-height: 1.5; }
+    .note a { color: var(--cyan); text-decoration: none; }
+    .note a:hover { text-decoration: underline; }
+    .alloc-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+    .alloc-row input[type=text] { flex: 2; }
+    .alloc-row input[type=number] { flex: 1; }
+    .alloc-row button { flex: 0 0 auto; }
+    .alloc-table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+    .alloc-table th, .alloc-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    .alloc-table th { color: var(--text-dim); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .alloc-table td.num { text-align: right; font-weight: 700; }
+    .bar-wrap { height: 10px; background: var(--surface-2); border-radius: 5px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 5px; transition: width .4s ease; }
+    .warn { color: var(--amber); font-size: 0.85rem; margin-top: 12px; }
+    .ok { color: var(--green); font-size: 0.85rem; margin-top: 12px; }
+    .prose { color: var(--text-dim); font-size: 0.92rem; line-height: 1.7; }
+    .prose h3 { color: var(--text); font-size: 1.05rem; margin: 22px 0 8px; }
+    .prose p { margin-bottom: 12px; }
+    .prose a { color: var(--cyan); text-decoration: none; }
+    .prose a:hover { text-decoration: underline; }
+    .prose ul { margin: 0 0 12px 20px; }
+    .prose li { margin-bottom: 6px; }
+    footer { padding: 36px 0; text-align: center; border-top: 1px solid var(--border); margin-top: 20px; }
+    footer p { font-size: 0.82rem; color: var(--text-dim); margin-bottom: 8px; }
+    footer .tagline { font-weight: 700; color: var(--text); }
+    footer .disclaimer { font-size: 0.72rem; opacity: 0.7; max-width: 640px; margin: 12px auto 0; line-height: 1.5; }
+    @media (max-width: 640px) { .nav-links { display: none; } .hero { padding: 40px 0 28px; } }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="container">
+      <a href="/" class="logo">Liquidation<span>Tracker</span></a>
+      <div class="nav-links">
+        <a href="/">Products</a>
+        <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a>
+        <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener">Fear &amp; Greed</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="container">
+      <h1>Crypto <em>Volatility Calculator</em><br>&amp; Asset-Splitting Utility</h1>
+      <p>Two free, in-browser tools. Enter your own price history to compute realized and annualized volatility, or split a portfolio across assets. Everything runs locally in your browser &mdash; nothing you type is sent anywhere.</p>
+    </div>
+  </section>
+
+  <div class="container">
+
+    <!-- VOLATILITY CALCULATOR -->
+    <div class="card">
+      <h2>1 &middot; Volatility Calculator</h2>
+      <p class="sub">Paste a price series (one value per line, or separated by commas/spaces) and choose an annualization period. The tool computes returns and volatility from the numbers you provide.</p>
+
+      <label for="priceInput">Price series (oldest &rarr; newest)</label>
+      <textarea id="priceInput" placeholder="e.g.&#10;100&#10;102&#10;99&#10;105&#10;108"></textarea>
+
+      <div class="row" style="margin-top:14px;">
+        <div>
+          <label for="period">Annualization period</label>
+          <select id="period">
+            <option value="daily">Daily (252 periods/yr)</option>
+            <option value="weekly">Weekly (52 periods/yr)</option>
+            <option value="monthly">Monthly (12 periods/yr)</option>
+          </select>
+        </div>
+        <div>
+          <label for="assetName">Asset label (optional)</label>
+          <input type="text" id="assetName" placeholder="e.g. BTC">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" onclick="calcVolatility()">Calculate Volatility</button>
+        <button class="btn btn-outline" onclick="loadFromCoinGecko()">Load BTC prices from CoinGecko</button>
+      </div>
+      <p class="note" id="cgNote">The &ldquo;Load from CoinGecko&rdquo; button fetches real historical prices in your browser from <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> (public API) and fills the box above. You can then edit the values before calculating.</p>
+
+      <div class="results" id="volResults" style="display:none;">
+        <div class="stat"><div class="k">Observations</div><div class="v" id="rObs">&mdash;</div></div>
+        <div class="stat"><div class="k">Mean Return</div><div class="v cyan" id="rMean">&mdash;</div></div>
+        <div class="stat"><div class="k">Std Dev (per period)</div><div class="v amber" id="rStd">&mdash;</div></div>
+        <div class="stat"><div class="k">Annualized Volatility</div><div class="v green" id="rAnn">&mdash;</div></div>
+      </div>
+      <p class="note" id="volNote" style="display:none;"></p>
+    </div>
+
+    <!-- ASSET SPLITTING -->
+    <div class="card">
+      <h2>2 &middot; Asset-Splitting Utility</h2>
+      <p class="sub">Enter a total portfolio value and the percentage you want in each asset. The tool converts each percentage into a dollar amount and checks that your allocations add up to 100%.</p>
+
+      <label for="totalValue">Total portfolio value (USD)</label>
+      <input type="number" id="totalValue" min="0" step="any" placeholder="e.g. 10000">
+
+      <div style="margin-top:18px;">
+        <label>Allocations</label>
+        <div id="allocList">
+          <div class="alloc-row">
+            <input type="text" class="alloc-name" placeholder="Asset (e.g. BTC)">
+            <input type="number" class="alloc-pct" min="0" max="100" step="any" placeholder="%">
+            <button class="btn btn-outline btn-sm" onclick="removeAlloc(this)">Remove</button>
+          </div>
+          <div class="alloc-row">
+            <input type="text" class="alloc-name" placeholder="Asset (e.g. ETH)">
+            <input type="number" class="alloc-pct" min="0" max="100" step="any" placeholder="%">
+            <button class="btn btn-outline btn-sm" onclick="removeAlloc(this)">Remove</button>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-outline btn-sm" onclick="addAlloc()">+ Add asset</button>
+          <button class="btn" onclick="calcSplit()">Split Portfolio</button>
+        </div>
+      </div>
+
+      <div id="splitOut" style="display:none;">
+        <table class="alloc-table">
+          <thead><tr><th>Asset</th><th style="text-align:right;">Allocation</th><th style="text-align:right;">Amount (USD)</th></tr></thead>
+          <tbody id="splitBody"></tbody>
+          <tfoot><tr><td><strong>Total</strong></td><td class="num" id="splitPctTotal">&mdash;</td><td class="num" id="splitAmtTotal">&mdash;</td></tr></tfoot>
+        </table>
+        <div class="bar-wrap"><div class="bar-fill" id="splitBar" style="width:0%"></div></div>
+        <p id="splitMsg" class="note"></p>
+      </div>
+    </div>
+
+    <!-- EDUCATIONAL -->
+    <div class="card">
+      <h2>How to read these numbers</h2>
+      <div class="prose">
+        <p><strong>Realized (historical) volatility</strong> measures how much a price has actually moved over a period. It is computed from the standard deviation of the asset's returns. A higher number means the price has been more erratic.</p>
+        <p><strong>Annualized volatility</strong> scales the per-period standard deviation to a yearly figure so you can compare assets measured on different intervals. For daily data this multiplies the daily standard deviation by the square root of 252 trading periods; for weekly, by the square root of 52; for monthly, by the square root of 12.</p>
+        <p><strong>Asset splitting</strong> is the act of dividing a portfolio across several assets. Spreading value across uncorrelated assets is a common way to reduce the impact of any single asset's volatility on the whole portfolio. The dollar amount for each asset is simply its percentage of the total.</p>
+        <p>These tools compute from the numbers you enter and do not store or transmit them. For background reading, see <a href="https://en.wikipedia.org/wiki/Volatility_(finance)" target="_blank" rel="noopener">Volatility (finance) on Wikipedia</a>, <a href="https://en.wikipedia.org/wiki/Portfolio_management" target="_blank" rel="noopener">Portfolio management</a>, and live market data from <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> and the <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener">Fear &amp; Greed Index</a>.</p>
+        <p>This page is for educational purposes only and is not financial advice. Cryptocurrency is volatile and involves substantial risk of loss. Always do your own research.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <div class="container">
+      <p class="tagline">LiquidationTracker</p>
+      <p>Free volatility calculator &amp; asset-splitting utility &middot; Part of <a href="/" style="color:var(--cyan); text-decoration:none;">Let's Make Our World</a></p>
+      <p>Explore the full product &mdash; the free real-time tracker and the Premium ($29/mo) plan &mdash; on the <a href="/" style="color:var(--cyan); text-decoration:none;">homepage</a>.</p>
+      <p class="disclaimer">All calculations run in your browser from data you provide. Nothing is stored or sent. This tool is for informational and educational purposes only and does not constitute financial advice. Past performance does not guarantee future results.</p>
+      <p style="margin-top:12px; font-size:0.75rem; opacity:0.6;">&copy; 2026 Let's Make Our World. External data source: CoinGecko (public API).</p>
+    </div>
+  </footer>
+
+  <script>
+  (function() {
+    'use strict';
+
+    // ---------- Volatility ----------
+    window.calcVolatility = function() {
+      var raw = document.getElementById('priceInput').value;
+      var tokens = raw.split(/[^0-9.\-]+/).filter(function(t){ return t.length > 0; });
+      var prices = tokens.map(Number).filter(function(n){ return isFinite(n) && n > 0; });
+      var note = document.getElementById('volNote');
+      var results = document.getElementById('volResults');
+
+      if (prices.length < 3) {
+        results.style.display = 'none';
+        note.style.display = 'block';
+        note.innerHTML = 'Please enter at least 3 valid positive prices to compute volatility.';
+        return;
+      }
+
+      // Log returns
+      var returns = [];
+      for (var i = 1; i < prices.length; i++) {
+        returns.push(Math.log(prices[i] / prices[i - 1]));
+      }
+      var n = returns.length;
+      var mean = returns.reduce(function(s, v){ return s + v; }, 0) / n;
+      var variance = returns.reduce(function(s, v){ return s + Math.pow(v - mean, 2); }, 0) / (n - 1); // sample std
+      var std = Math.sqrt(variance);
+
+      var period = document.getElementById('period').value;
+      var periodsPerYear = period === 'daily' ? 252 : (period === 'weekly' ? 52 : 12);
+      var annualized = std * Math.sqrt(periodsPerYear);
+
+      var asset = document.getElementById('assetName').value.trim();
+      var label = asset ? asset + ' ' : '';
+
+      document.getElementById('rObs').textContent = prices.length;
+      document.getElementById('rMean').textContent = (mean * 100).toFixed(3) + '%';
+      document.getElementById('rStd').textContent = (std * 100).toFixed(2) + '%';
+      document.getElementById('rAnn').textContent = (annualized * 100).toFixed(1) + '%';
+
+      results.style.display = 'grid';
+      note.style.display = 'block';
+      var regime = annualized < 0.30 ? 'Low' : annualized < 0.60 ? 'Moderate' : annualized < 1.00 ? 'Elevated' : 'High';
+      note.innerHTML = label + 'annualized volatility is <strong>' + (annualized * 100).toFixed(1) + '%</strong> (' + regime + '). ' +
+        'Computed from ' + n + ' log returns using the sample standard deviation, annualized over ' + periodsPerYear + ' periods/year.';
+    };
+
+    window.loadFromCoinGecko = function() {
+      var note = document.getElementById('cgNote');
+      note.innerHTML = 'Fetching real BTC prices from CoinGecko (public API) in your browser&hellip;';
+      var url = 'https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=30&interval=daily';
+      fetch(url)
+        .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function(data){
+          var prices = (data.prices || []).map(function(p){ return p[1]; });
+          if (prices.length < 3) throw new Error('Not enough data returned');
+          document.getElementById('priceInput').value = prices.map(function(p){ return p.toFixed(2); }).join('\n');
+          document.getElementById('assetName').value = 'BTC';
+          document.getElementById('period').value = 'daily';
+          note.innerHTML = 'Loaded ' + prices.length + ' daily BTC prices from <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a>. Review the values, then press <strong>Calculate Volatility</strong>.';
+        })
+        .catch(function(err){
+          note.innerHTML = 'Could not load from CoinGecko (' + err.message + '). You can still paste your own prices and calculate.';
+        });
+    };
+
+    // ---------- Asset splitting ----------
+    window.addAlloc = function() {
+      var list = document.getElementById('allocList');
+      var row = document.createElement('div');
+      row.className = 'alloc-row';
+      row.innerHTML = '<input type="text" class="alloc-name" placeholder="Asset">' +
+        '<input type="number" class="alloc-pct" min="0" max="100" step="any" placeholder="%">' +
+        '<button class="btn btn-outline btn-sm" onclick="removeAlloc(this)">Remove</button>';
+      list.appendChild(row);
+    };
+
+    window.removeAlloc = function(btn) {
+      var rows = document.querySelectorAll('#allocList .alloc-row');
+      if (rows.length > 1) { btn.closest('.alloc-row').remove(); }
+    };
+
+    window.calcSplit = function() {
+      var total = parseFloat(document.getElementById('totalValue').value);
+      var out = document.getElementById('splitOut');
+      var body = document.getElementById('splitBody');
+      var msg = document.getElementById('splitMsg');
+      var bar = document.getElementById('splitBar');
+
+      if (!isFinite(total) || total <= 0) {
+        out.style.display = 'none';
+        msg.style.display = 'block';
+        msg.className = 'warn';
+        msg.textContent = 'Enter a total portfolio value greater than 0.';
+        return;
+      }
+
+      var rows = document.querySelectorAll('#allocList .alloc-row');
+      var items = [];
+      rows.forEach(function(row){
+        var name = row.querySelector('.alloc-name').value.trim();
+        var pct = parseFloat(row.querySelector('.alloc-pct').value);
+        if (name && isFinite(pct) && pct > 0) items.push({ name: name, pct: pct });
+      });
+
+      if (items.length === 0) {
+        out.style.display = 'none';
+        msg.style.display = 'block';
+        msg.className = 'warn';
+        msg.textContent = 'Add at least one asset with a name and a percentage.';
+        return;
+      }
+
+      var pctSum = items.reduce(function(s, it){ return s + it.pct; }, 0);
+      body.innerHTML = '';
+      items.forEach(function(it){
+        var amt = total * (it.pct / 100);
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + escapeHtml(it.name) + '</td>' +
+          '<td class="num">' + it.pct.toFixed(2) + '%</td>' +
+          '<td class="num">$' + fmtUsd(amt) + '</td>';
+        body.appendChild(tr);
+      });
+
+      document.getElementById('splitPctTotal').textContent = pctSum.toFixed(2) + '%';
+      document.getElementById('splitAmtTotal').textContent = '$' + fmtUsd(total * (pctSum / 100));
+      bar.style.width = Math.min(100, pctSum) + '%';
+
+      out.style.display = 'block';
+      msg.style.display = 'block';
+      if (Math.abs(pctSum - 100) < 0.005) {
+        msg.className = 'ok';
+        msg.textContent = 'Allocations total 100%. Every dollar of the portfolio is assigned.';
+      } else if (pctSum < 100) {
+        msg.className = 'warn';
+        msg.textContent = 'Allocations total ' + pctSum.toFixed(2) + '%. ' + (100 - pctSum).toFixed(2) + '% of the portfolio is unallocated.';
+      } else {
+        msg.className = 'warn';
+        msg.textContent = 'Allocations total ' + pctSum.toFixed(2) + '%, which exceeds 100%. Reduce your percentages.';
+      }
+    };
+
+    function fmtUsd(v) {
+      return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function escapeHtml(s) {
+      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+  })();
+  </script>
+</body>
+</html>
